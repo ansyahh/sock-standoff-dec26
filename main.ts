@@ -22,6 +22,14 @@ for (let i = 0; i < PNG_SIGNATURE.length; i++) {
 
 // IHDR is the first chunk: width and height are big-endian uint32s at
 // bytes 16..24. The gate caps each side at 1024 pixels.
+if (picture.length < 33) {
+  throw new Error(
+    `entry.png is ${picture.length} bytes, too short to hold a PNG signature and IHDR chunk (need at least 33)`,
+  );
+}
+if (picture.subarray(12, 16).toString("ascii") !== "IHDR") {
+  throw new Error("entry.png first chunk is not IHDR, so its dimensions cannot be trusted");
+}
 const width = picture.readUInt32BE(16);
 const height = picture.readUInt32BE(20);
 if (width === 0 || height === 0 || width > 1024 || height > 1024) {
